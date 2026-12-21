@@ -85,7 +85,8 @@ struct __file_bufio {
     _LOCK_T lock;
 #endif
 #ifdef __STDIO_EXIT_FLUSH
-    FILE *next;
+    FILE   *next;
+    uint8_t flush; /* a call of _bufio_exit_flush has yet to flush it */
 #endif
 };
 

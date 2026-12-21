@@ -103,6 +103,21 @@ main(void)
     if (test_cmp(in, test_string))
         return 1;
 
+    /* A flush must not keep later writes from being flushed */
+    if ((size_t)fprintf(out, "%s", test_string) != strlen(test_string)) {
+        printf("failed to fprintf test string %s again\n", test_string);
+        return 1;
+    }
+#ifdef USE_FFLUSH_NULL
+    fflush(NULL);
+#else
+    fflush(out);
+#endif
+
+    clearerr(in);
+    if (test_cmp(in, test_string))
+        return 1;
+
     printf("success\n");
     exit(0);
 }

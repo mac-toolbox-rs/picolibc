@@ -39,15 +39,34 @@
 
 FILE *__stdio_file_list;
 
+/*
+ * Called at exit, and by fflush(NULL). Each FILE stays on the list, as
+ * the application may write to it again after fflush(NULL). The list is
+ * not locked while a FILE is flushed, so other threads may open and
+ * close files meanwhile: the marks tell which FILEs are still to do.
+ */
 void
 _bufio_exit_flush(void)
 {
+    FILE                *f;
+    struct __file_bufio *bf;
+
+    __LIBC_LOCK();
+    for (f = __stdio_file_list; f; f = bf->next) {
+        bf = (struct __file_bufio *)f;
+        bf->flush = 1;
+    }
+    __LIBC_UNLOCK();
+
     for (;;) {
         __LIBC_LOCK();
-        FILE                *f = __stdio_file_list;
-        struct __file_bufio *bf = (struct __file_bufio *)f;
-        if (bf)
-            __stdio_file_list = bf->next;
+        for (f = __stdio_file_list; f; f = bf->next) {
+            bf = (struct __file_bufio *)f;
+            if (bf->flush) {
+                bf->flush = 0;
+                break;
+            }
+        }
         __LIBC_UNLOCK();
         if (!f)
             break;
