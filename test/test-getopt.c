@@ -92,6 +92,31 @@ test_getopt_basic(void)
     return err;
 }
 
+/* "-" is an operand, before an option and after one */
+static int
+test_getopt_lone_dash(void)
+{
+    int                       err = 0;
+    static const char * const nargv[] = { "cmd_name", "-", "-a", "-", NULL };
+    static const char * const long_argv[] = { "cmd_name", "-a", "-", NULL };
+    const struct option       long_options[] = { { "add", no_argument, 0, 'a' }, { 0, 0, 0, 0 } };
+    char                     *permuted[ARRAY_SIZE(nargv)];
+
+    memcpy(permuted, nargv, sizeof(nargv));
+    optind = 0;
+    assert_equal(getopt(4, permuted, "a"), 'a', "unexpected opt character");
+    assert_equal(getopt(4, permuted, "a"), -1, "lone dash taken for an option");
+    assert_equal(optind, 2, "lone dash is not the first operand");
+
+    memcpy(permuted, long_argv, sizeof(long_argv));
+    optind = 0;
+    assert_equal(getopt_long(3, permuted, "a", long_options, NULL), 'a', "unexpected option");
+    assert_equal(getopt_long(3, permuted, "a", long_options, NULL), -1,
+                 "lone dash taken for an option");
+    assert_equal(optind, 2, "lone dash is not the first operand");
+    return err;
+}
+
 enum getopt_idx { GETOPT_IDX_CMD_NAME, GETOPT_IDX_OPTION1, GETOPT_IDX_OPTION2, GETOPT_IDX_OPTARG };
 
 static int
@@ -363,6 +388,7 @@ main(void)
 {
     int ret = 0;
     ret |= test_getopt_basic();
+    ret |= test_getopt_lone_dash();
     ret |= test_getopt();
     ret |= test_getopt_long();
     ret |= test_getopt_long_only();

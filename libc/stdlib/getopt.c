@@ -145,7 +145,9 @@ permute(char * const argv[], int len1, int len2)
 static int
 is_option(char *argv_element, int only)
 {
-    return ((argv_element == 0) || (argv_element[0] == '-') || (only && argv_element[0] == '+'));
+    /* A lone "-" is an operand (standard input, for most programs) */
+    return ((argv_element == 0) || (argv_element[0] == '-' && argv_element[1] != '\0')
+            || (only && argv_element[0] == '+'));
 }
 
 /* read_globals: read the values from the globals into a getopt_data
