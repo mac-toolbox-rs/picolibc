@@ -413,6 +413,8 @@ __flockfile_close(FILE *f) __stdio_release_file(f) __no_thread_safety_analysis
     if (f->lock && f->lock != __LOCK_NONE) {
         ret = fflush(f);
         __lock_close(f->lock);
+        /* stdout and stderr stay after fclose, and are flushed at exit */
+        f->lock = NULL;
     }
 #endif
     return ret;
