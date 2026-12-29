@@ -42,7 +42,11 @@
 #define ATEXIT_MAX 32    /* max atexit functions */
 #define CHILD_MAX  40    /* max simultaneous processes */
 #define IOV_MAX    1024  /* max elements in i/o vector */
+#if defined(macintosh) && defined(__powerpc__)
+#define OPEN_MAX   256   /* max open files per process */
+#else
 #define OPEN_MAX   64    /* max open files per process */
+#endif
 #define TZNAME_MAX 10    /* max time zone name length */
 #define PASS_MAX   32    /* max password length for getpass */
 

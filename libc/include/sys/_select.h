@@ -50,6 +50,8 @@ _BEGIN_STD_C
 /* DOS handles are below 0xc0, and other descriptors, such as sockets,
  * are from 0xc0 up (__MSDOS_FDOPS_BASE in <sys/fdops.h>). */
 #define FD_SETSIZE 256
+#elif defined(macintosh) && defined(__powerpc__)
+#define FD_SETSIZE 256
 #else
 #define FD_SETSIZE 64
 #endif
